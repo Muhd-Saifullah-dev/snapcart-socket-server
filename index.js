@@ -15,6 +15,7 @@ const io = new Server(server, {
   },
 });
 
+app.use(express.json());
 io.on("connection", (socket) => {
   socket.on("identity", async (userId) => {
     await axios.patch(`${process.env.NEXT_BASE_URL}/api/socket/connect`, {
@@ -44,4 +45,16 @@ io.on("connection", (socket) => {
     console.log("disconnected :: ", socket.id);
   });
 });
+
+app.post("/notify", (req, res, next) => {
+  const { event, data, socketId } = req.body;
+  console.log("event ", event);
+  if (socketId) {
+    io.to(socketId).emit(event, data);
+  } else {
+    io.emit(event, data);
+  }
+  return res.status(200).json({ success: true });
+});
+
 server.listen(port, () => console.log(`server is running on port : ${port}`));
