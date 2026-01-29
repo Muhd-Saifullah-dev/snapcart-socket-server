@@ -36,6 +36,7 @@ io.on("connection", (socket) => {
         location,
       },
     );
+    io.emit("update-delivery-location", { userId, location });
     console.log(
       `userId : ${userId} , latitude : ${latitude} and longitude : ${longitude}`,
     );
